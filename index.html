@@ -1,947 +1,2141 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#070a10">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <title>🔐 LOL Auth</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        
-        body {
-            font-family: 'Comfortaa', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(900px 600px at 15% -10%, rgba(43,134,255,.22), transparent 60%),
-                        radial-gradient(850px 550px at 85% 0%, rgba(168,85,247,.18), transparent 58%),
-                        radial-gradient(900px 700px at 60% 110%, rgba(34,197,94,.10), transparent 55%),
-                        #070a10;
-            min-height: 100vh;
-            min-height: 100dvh;
-            color: #eaf1ff;
-            padding: 16px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
+<script>
+(function(){
+    try {
+        var p = localStorage.getItem('lol_theme_pref') || 'dark';
+        var t = p === 'auto'
+            ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+            : p;
+        document.documentElement.setAttribute('data-theme', t);
+    } catch(e){}
+})();
+</script>
 
-        .container {
-            max-width: 420px;
-            width: 100%;
-            margin: 0 auto;
-            background: rgba(18, 24, 38, .72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,.08);
-            box-shadow: 0 18px 45px rgba(0,0,0,.45);
-            border-radius: 24px;
-            padding: 24px;
-            min-height: 75vh;
-        }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 
-        .brand {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .brand img {
-            display: block;
-            margin: 0 auto;
-            height: 48px;
-            width: auto;
-            object-fit: contain;
-        }
-        .brand h1 {
-            font-size: 28px;
-            font-weight: 1000;
-            margin-top: 4px;
-            background: linear-gradient(135deg, #60a5fa, #a78bfa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .brand .sub {
-            font-size: 13px;
-            color: rgba(234, 241, 255, .4);
-            margin-top: 2px;
-            font-weight: 500;
-        }
+<title>🔐 LOL Auth</title>
 
-        /* ===== AUTH TABBAR ===== */
-        .auth-tabbar {
-            position: relative;
-            width: 100%;
-            height: 60px;
-            border-radius: 999px;
-            background: rgba(40, 40, 50, .85);
-            backdrop-filter: blur(18px);
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            align-items: center;
-            padding: 6px;
-            border: 2px solid transparent;
-            background-image: linear-gradient(rgba(40, 40, 50, .85), rgba(40, 40, 50, .85)), linear-gradient(120deg, #5B8CFF, #8A5BFF, #5B8CFF);
-            background-origin: border-box;
-            background-clip: padding-box, border-box;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 16px 40px rgba(0, 0, 0, .6);
-            user-select: none;
-            margin-bottom: 20px;
-        }
-        .auth-pill {
-            position: absolute;
-            left: 6px;
-            top: 50%;
-            transform: translateX(var(--x, 0px)) translateY(-50%);
-            width: calc((100% - 12px) / 2);
-            height: 48px;
-            border-radius: 999px;
-            background: rgba(120, 140, 255, .12);
-            backdrop-filter: blur(12px);
-            transition: transform .42s cubic-bezier(.16, 1, .3, 1), background .2s ease;
-            pointer-events: none;
-        }
-        .auth-tabbar.is-water .auth-pill {
-            background: rgba(120, 140, 255, .06);
-            transform: translateX(var(--x)) translateY(-50%) scale(1.10);
-        }
-        .auth-tab {
-            z-index: 2;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            color: #6E7BFF;
-            transition: .2s;
-            font-family: 'Comfortaa', sans-serif;
-        }
-        .auth-tab.active {
-            color: #7AA2FF;
-            text-shadow: 0 0 8px rgba(120, 140, 255, .7), 0 0 16px rgba(140, 100, 255, .5);
-        }
+<style>
+:root {
+    --bg:#070a10;
+    --card:#0e1422;
+    --ink:#eaf1ff;
+    --line:rgba(234,241,255,.16);
+    --text:#eaf1ff;
+    --muted:rgba(234,241,255,.64);
+    --muted2:rgba(234,241,255,.42);
+    --grid:rgba(234,241,255,.045);
+    --sh:4px 4px 0 #2b86ff;
+    --sh2:4px 4px 0 #a855f7;
+    --shg:4px 4px 0 #22c55e;
+    --shy:4px 4px 0 #fbbf24;
+    color-scheme:dark;
+}
 
-        /* ===== FIELDS ===== */
-        .field {
-            margin-bottom: 14px;
-        }
-        .field label {
-            display: block;
-            font-size: 12px;
-            color: rgba(234, 241, 255, .40);
-            font-weight: 1000;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: .4px;
-        }
-        .field input {
-            width: 100%;
-            padding: 14px 16px;
-            background: rgba(40, 40, 50, .85);
-            backdrop-filter: blur(12px);
-            border: 2px solid transparent;
-            background-image: linear-gradient(rgba(40, 40, 50, .85), rgba(40, 40, 50, .85)), linear-gradient(120deg, #5B8CFF, #8A5BFF, #5B8CFF);
-            background-origin: border-box;
-            background-clip: padding-box, border-box;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 8px 18px rgba(0, 0, 0, .6);
-            border-radius: 16px;
-            color: #eaf1ff;
-            font-size: 16px;
-            font-family: 'Comfortaa', sans-serif;
-            transition: .2s;
-        }
-        .field input:focus {
-            outline: none;
-            box-shadow: 0 0 12px rgba(120, 140, 255, .35), 0 8px 18px rgba(0, 0, 0, .6);
-        }
-        .field input::placeholder {
-            color: rgba(234, 241, 255, .3);
-        }
+html[data-theme="amoled"] {
+    --bg:#000;
+    --card:#07090e;
+}
 
-        .avatarPick {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-        .avatar {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
-            object-fit: cover;
-            background: rgba(255, 255, 255, .08);
-            border: 1px solid rgba(255, 255, 255, .08);
-            flex: 0 0 auto;
-        }
-        .avatar.med {
-            width: 72px;
-            height: 72px;
-        }
-        .hint {
-            color: rgba(234, 241, 255, .62);
-            font-weight: 900;
-            font-size: 13px;
-        }
-        .file-input {
-            width: 100%;
-            padding: 10px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, .06);
-            border: 1px solid rgba(255, 255, 255, .08);
-            color: rgba(234, 241, 255, .62);
-            font-family: 'Comfortaa', sans-serif;
-            font-size: 13px;
-        }
+html[data-theme="light"] {
+    color-scheme:light;
+    --bg:#eaf0fb;
+    --card:#fff;
+    --ink:#0b1226;
+    --line:rgba(11,18,38,.16);
+    --text:#0b1226;
+    --muted:rgba(11,18,38,.66);
+    --muted2:rgba(11,18,38,.42);
+    --grid:rgba(11,18,38,.055);
+}
 
-        /* ===== BUTTONS ===== */
-        .btn {
-            width: 100%;
-            padding: 14px 24px;
-            background: rgba(40, 40, 50, .85);
-            backdrop-filter: blur(12px);
-            border: 2px solid transparent;
-            background-image: linear-gradient(rgba(40, 40, 50, .85), rgba(40, 40, 50, .85)), linear-gradient(120deg, #5B8CFF, #8A5BFF, #5B8CFF);
-            background-origin: border-box;
-            background-clip: padding-box, border-box;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 8px 18px rgba(0, 0, 0, .6);
-            cursor: pointer;
-            transition: .2s;
-            border-radius: 50px;
-            font-weight: 1000;
-            color: white;
-            font-size: 16px;
-            font-family: 'Comfortaa', sans-serif;
-            margin-top: 10px;
-        }
-        .btn:hover {
-            box-shadow: 0 0 12px rgba(120, 140, 255, .35), 0 8px 18px rgba(0, 0, 0, .6);
-        }
-        .btn:active {
-            transform: scale(.98);
-        }
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Onest','Segoe UI',system-ui,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
 
-        .btn-copy {
-            width: 100%;
-            padding: 12px;
-            background: rgba(43, 134, 255, 0.15);
-            border: 2px solid #2b86ff;
-            border-radius: 50px;
-            color: #2b86ff;
-            font-weight: 1000;
-            font-size: 16px;
-            cursor: pointer;
-            transition: .2s;
-            font-family: 'Comfortaa', sans-serif;
-            margin-top: 10px;
-        }
-        .btn-copy:hover {
-            box-shadow: 0 0 12px rgba(43, 134, 255, .5);
-            transform: scale(1.02);
-        }
-        .btn-copy:active {
-            transform: scale(.98);
-        }
+html {
+    width:100%;
+    min-height:100%;
+    height:auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+}
 
-        .btn-logout {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #ef4444;
-            color: #fecaca;
-            margin-top: 16px;
-        }
-        .btn-logout:hover {
-            background: rgba(239, 68, 68, 0.4);
-        }
+body {
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    height:auto;
+    display:block;
+    padding:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:auto;
+    -webkit-overflow-scrolling:touch;
+    background-color:var(--bg);
+    background-image:
+        linear-gradient(var(--grid) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:28px 28px;
+    color:var(--text);
+}
 
-        /* ===== MESSAGES ===== */
-        .err {
-            color: #fecaca;
-            background: rgba(239, 68, 68, .14);
-            border: 1px solid rgba(239, 68, 68, .25);
-            padding: 10px 12px;
-            border-radius: 16px;
-            font-weight: 1000;
-            margin-bottom: 14px;
-            display: none;
-        }
-        .err.show {
-            display: block;
-        }
-        .err.success {
-            color: #bbf7d0;
-            background: rgba(34, 197, 94, .12);
-            border: 1px solid rgba(34, 197, 94, .22);
-        }
+button,input {
+    font:inherit;
+}
 
-        .hidden {
-            display: none !important;
-        }
+button {
+    -webkit-appearance:none;
+    appearance:none;
+}
 
-        /* ===== PROFILE ===== */
-        .profile-section {
-            text-align: center;
-            padding: 10px 0;
-        }
-        .profile-section .avatar-big {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #2b86ff;
-            margin-bottom: 12px;
-        }
-        .profile-section .greeting {
-            font-size: 22px;
-            font-weight: 1000;
-            margin-bottom: 4px;
-        }
-        .profile-section .greeting span {
-            background: linear-gradient(135deg, #60a5fa, #a78bfa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .profile-section .sub-text {
-            font-size: 13px;
-            color: rgba(234, 241, 255, .5);
-            margin-bottom: 20px;
-        }
+button:focus-visible,
+input:focus-visible {
+    outline:3px solid #fbbf24;
+    outline-offset:2px;
+}
 
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 6px;
-            vertical-align: middle;
-        }
-        .status-dot.online {
-            background: #22c55e;
-        }
-        .status-dot.offline {
-            background: #ef4444;
-        }
+.container {
+    max-width:440px;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    height:auto;
+    margin:0 auto;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    overflow:visible;
+    background:none;
+}
 
-        /* ===== CODE SECTION ===== */
-        .code-section {
-            background: rgba(255, 255, 255, .04);
-            border-radius: 16px;
-            padding: 20px;
-            border: 1px solid rgba(255, 255, 255, .06);
-            margin-top: 16px;
-        }
-        .code-section .label {
-            font-size: 13px;
-            color: rgba(234, 241, 255, .5);
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        .code-section .code-box {
-            background: rgba(0, 0, 0, .4);
-            border-radius: 12px;
-            padding: 16px;
-            font-family: 'Courier New', monospace;
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 4px;
-            color: #60a5fa;
-            text-align: center;
-            word-break: break-all;
-            border: 1px solid rgba(255, 255, 255, .05);
-            user-select: all;
-        }
-        .code-section .timer {
-            font-size: 12px;
-            color: rgba(234, 241, 255, .3);
-            margin-top: 8px;
-        }
-        .code-section .timer span {
-            color: #22c55e;
-        }
+/* BRAND */
 
-        /* ===== FOOTER ===== */
-        .footer {
-            text-align: center;
-            margin-top: 20px;
-            font-size: 12px;
-            color: rgba(234, 241, 255, .25);
-        }
+.brand {
+    text-align:left;
+    padding:max(34px,env(safe-area-inset-top)) 24px 0;
+    margin:0;
+    flex-shrink:0;
+}
 
-        .spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            border-top-color: #3b82f6;
-            animation: spin 1s ease-in-out infinite;
-            vertical-align: middle;
-            margin-right: 8px;
-        }
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
+.brand img {
+    display:block;
+    width:56px;
+    height:56px;
+    object-fit:contain;
+    border-radius:16px;
+    border:2px solid var(--ink);
+    box-shadow:var(--sh2);
+    margin:0 0 18px;
+}
 
-        @media (max-width: 480px) {
-            .container {
-                padding: 16px;
-                min-height: 70vh;
-            }
-            .brand h1 {
-                font-size: 22px;
-            }
-            .code-section .code-box {
-                font-size: 22px;
-                padding: 12px;
-            }
-        }
-    </style>
+.brand h1 {
+    font-family:'Unbounded','Onest',sans-serif;
+    font-size:52px;
+    line-height:.95;
+    font-weight:700;
+    letter-spacing:-.03em;
+    margin:0;
+    color:var(--text);
+}
+
+.brand .sub {
+    display:inline-block;
+    margin-top:12px;
+    background:#fbbf24;
+    color:#0b1226;
+    border:2px solid var(--ink);
+    border-radius:10px;
+    padding:5px 11px;
+    font-weight:800;
+    font-size:13px;
+}
+
+/* AUTH */
+
+#authSection {
+    margin-top:auto;
+    flex:0 0 auto;
+    min-height:max-content;
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-bottom:0;
+    border-radius:28px 28px 0 0;
+    box-shadow:0 -6px 0 #a855f7;
+    padding:20px 20px max(26px,env(safe-area-inset-bottom));
+    overflow:visible;
+}
+
+.auth-tabbar {
+    position:relative;
+    width:100%;
+    height:60px;
+    border-radius:14px;
+    background:var(--card);
+    border:2px solid var(--ink);
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    align-items:center;
+    padding:6px;
+    box-shadow:none;
+    user-select:none;
+    touch-action:pan-y;
+    margin-bottom:20px;
+}
+
+.auth-pill {
+    position:absolute;
+    left:6px;
+    top:50%;
+    transform:translateX(var(--x,0px)) translateY(-50%);
+    width:calc((100% - 12px)/2);
+    height:48px;
+    border-radius:10px;
+    background:#2b86ff;
+    pointer-events:none;
+    transition:transform .42s cubic-bezier(.16,1,.3,1);
+}
+
+.auth-tabbar.is-water .auth-pill {
+    transform:translateX(var(--x)) translateY(-50%) scale(1.08);
+    background:rgba(43,134,255,.85);
+}
+
+.auth-tab {
+    position:relative;
+    z-index:2;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:700;
+    color:var(--text);
+}
+
+.auth-tab.active {
+    color:white;
+}
+
+/* FIELDS */
+
+.field {
+    margin-bottom:14px;
+    min-width:0;
+}
+
+.field label {
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:6px;
+}
+
+.field input {
+    width:100%;
+    min-height:48px;
+    padding:13px 14px;
+    background:var(--card);
+    color:var(--text);
+    border:2px solid var(--ink);
+    border-radius:12px;
+    font-size:16px;
+    transition:box-shadow .2s,transform .2s;
+    box-shadow:none;
+}
+
+.field input:focus {
+    outline:none;
+    box-shadow:var(--sh);
+    transform:translate(-1px,-1px);
+}
+
+.field input::placeholder {
+    color:var(--muted2);
+}
+
+.field input:focus-visible {
+    outline:3px solid #fbbf24;
+    outline-offset:2px;
+}
+
+.avatarPick {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+    padding:10px;
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:14px;
+    min-width:0;
+}
+
+.avatar {
+    width:54px;
+    height:54px;
+    border-radius:14px;
+    object-fit:cover;
+    background:rgba(255,255,255,.08);
+    border:2px solid var(--ink);
+    flex-shrink:0;
+}
+
+.avatar.med {
+    width:72px;
+    height:72px;
+}
+
+.hint {
+    color:var(--muted);
+    font-weight:600;
+    font-size:13px;
+}
+
+.file-input {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    padding:8px;
+    border-radius:10px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* BUTTONS */
+
+.btn {
+    width:100%;
+    padding:14px 18px;
+    background:#2b86ff;
+    color:white;
+    border:2px solid var(--ink);
+    border-radius:14px;
+    box-shadow:var(--sh2);
+    cursor:pointer;
+    transition:transform .1s,box-shadow .1s,filter .2s;
+    font-weight:700;
+    font-size:15px;
+    margin-top:10px;
+}
+
+.btn:hover {
+    filter:brightness(1.08);
+}
+
+.btn:active {
+    transform:translate(4px,4px);
+    box-shadow:none;
+}
+
+.btn:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.btn-copy {
+    width:100%;
+    padding:12px 16px;
+    background:#fbbf24;
+    color:#0b1226;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    box-shadow:3px 3px 0 #a855f7;
+    font-weight:800;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+    transition:transform .1s;
+}
+
+.btn-copy:active {
+    transform:translate(3px,3px);
+    box-shadow:none;
+}
+
+.btn-logout {
+    background:#ef4444;
+    color:#fff;
+    box-shadow:var(--sh);
+    margin-top:6px;
+}
+
+/* MESSAGES */
+
+.err {
+    color:#fff;
+    background:#ef4444;
+    border:2px solid var(--ink);
+    padding:10px 12px;
+    border-radius:12px;
+    font-weight:700;
+    margin-bottom:14px;
+    display:none;
+    line-height:1.45;
+}
+
+.err.show {
+    display:block;
+}
+
+.err.success {
+    background:#22c55e;
+    color:#0b1226;
+}
+
+.hidden {
+    display:none !important;
+}
+
+/* PROFILE */
+
+#profileSection {
+    margin-top:auto;
+    flex:0 0 auto;
+    width:100%;
+    min-height:max-content;
+    padding:20px 20px max(32px,env(safe-area-inset-bottom));
+    overflow:visible;
+}
+
+.profile-section {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    text-align:left;
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:20px;
+    box-shadow:var(--sh2);
+    padding:16px;
+    margin-bottom:22px;
+    min-width:0;
+}
+
+.profile-section .avatar-big {
+    width:84px;
+    height:84px;
+    border-radius:18px;
+    object-fit:cover;
+    border:2px solid var(--ink);
+    box-shadow:3px 3px 0 #fbbf24;
+    flex:none;
+}
+
+.profile-section .greeting {
+    font-family:'Unbounded','Onest',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    overflow-wrap:anywhere;
+}
+
+.profile-section .greeting span {
+    background:linear-gradient(135deg,#60a5fa,#a78bfa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.profile-section .sub-text {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:5px;
+}
+
+.status-dot {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-right:6px;
+    vertical-align:middle;
+}
+
+.status-dot.online {
+    background:#22c55e;
+    box-shadow:0 0 0 2px var(--card),0 0 0 4px #22c55e55;
+}
+
+.status-dot.offline {
+    background:#ef4444;
+}
+
+/* AUTH CODE */
+
+.code-section {
+    background:#2b86ff;
+    border:2px solid var(--ink);
+    border-radius:22px;
+    box-shadow:8px 8px 0 #fbbf24;
+    padding:22px 18px;
+    margin:0 4px 26px;
+    color:#fff;
+}
+
+.code-section .label {
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.code-section .code-box {
+    background:#fbbf24;
+    color:#0b1226;
+    border:2px solid var(--ink);
+    border-radius:14px;
+    font-family:'Unbounded','Onest',sans-serif;
+    font-size:clamp(24px,9vw,44px);
+    font-weight:700;
+    letter-spacing:.12em;
+    padding:16px 8px;
+    text-align:center;
+    word-break:break-all;
+    box-shadow:4px 4px 0 #a855f7;
+    user-select:all;
+}
+
+.code-section .timer {
+    font-size:12px;
+    color:#fff;
+    margin-top:8px;
+    font-weight:600;
+}
+
+.code-section .timer span {
+    color:#22c55e;
+}
+
+#codeBar {
+    height:12px;
+    border:2px solid var(--ink);
+    border-radius:999px;
+    background:rgba(0,0,0,.25);
+    margin:12px 0 14px;
+    overflow:hidden;
+}
+
+#codeBar i {
+    display:block;
+    height:100%;
+    width:100%;
+    background:#22c55e;
+    transition:width .9s linear,background .3s;
+}
+
+#codeBar.low i {
+    background:#ef4444;
+}
+
+/* THEMES */
+
+.theme-block {
+    margin:0 0 18px;
+}
+
+.theme-title {
+    font-size:13px;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.theme-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+}
+
+.theme-opt {
+    border:2px solid var(--ink);
+    background:var(--card);
+    color:var(--text);
+    border-radius:12px;
+    padding:7px 4px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    min-width:0;
+}
+
+.theme-opt[aria-checked="true"] {
+    background:#fbbf24;
+    color:#0b1226;
+    box-shadow:var(--sh2);
+}
+
+.theme-sw {
+    width:100%;
+    height:34px;
+    border-radius:7px;
+    border:2px solid var(--ink);
+    position:relative;
+    overflow:hidden;
+}
+
+.theme-sw::after {
+    content:"";
+    position:absolute;
+    right:5px;
+    bottom:5px;
+    width:50%;
+    height:8px;
+    border-radius:4px;
+    background:#2b86ff;
+}
+
+.sw-dark {background:#070a10;}
+.sw-amoled {background:#000;}
+.sw-light {background:#eaf0fb;}
+.sw-auto {background:linear-gradient(105deg,#070a10 50%,#eaf0fb 50%);}
+
+/* FOOTER */
+
+.footer {
+    text-align:left;
+    padding:14px 24px max(18px,env(safe-area-inset-bottom));
+    font-size:12px;
+    color:var(--muted);
+    font-weight:600;
+    flex-shrink:0;
+}
+
+/* SPINNER */
+
+.spinner {
+    display:inline-block;
+    width:20px;
+    height:20px;
+    border:2px solid rgba(255,255,255,.2);
+    border-radius:50%;
+    border-top-color:#fff;
+    animation:spin 1s linear infinite;
+    vertical-align:middle;
+    margin-right:8px;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg);}
+}
+
+/* CUSTOM DIALOGS */
+
+#lolDlgRoot {
+    position:relative;
+    z-index:9000;
+}
+
+.lolOv {
+    position:fixed;
+    inset:0;
+    z-index:9000;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:16px;
+    background:rgba(4,6,12,.72);
+    animation:lolFade .15s ease-out;
+}
+
+html[data-theme="light"] .lolOv {
+    background:rgba(11,18,38,.5);
+}
+
+.lolOv.out {
+    opacity:0;
+    transition:opacity .2s;
+}
+
+.lolBox {
+    width:100%;
+    max-width:420px;
+    background:var(--card);
+    color:var(--text);
+    border:2px solid var(--ink);
+    border-radius:20px;
+    box-shadow:8px 8px 0 #2b86ff;
+    padding:18px;
+    margin-bottom:max(6px,env(safe-area-inset-bottom));
+    animation:lolUp .28s cubic-bezier(.34,1.45,.5,1);
+}
+
+.lolBox.k-warn {box-shadow:8px 8px 0 #fbbf24;}
+.lolBox.k-err {box-shadow:8px 8px 0 #ef4444;}
+.lolBox.k-ok {box-shadow:8px 8px 0 #22c55e;}
+
+.lolTag {
+    display:inline-block;
+    font-family:'Unbounded','Onest',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    padding:5px 11px;
+    border:2px solid var(--ink);
+    border-radius:9px;
+    background:#2b86ff;
+    color:#fff;
+    margin-bottom:12px;
+}
+
+.k-warn .lolTag {background:#fbbf24;color:#0b1226;}
+.k-err .lolTag {background:#ef4444;}
+.k-ok .lolTag {background:#22c55e;color:#0b1226;}
+
+.lolText {
+    white-space:pre-wrap;
+    font-size:15px;
+    line-height:1.45;
+    word-break:break-word;
+    margin-bottom:16px;
+}
+
+.lolInput {
+    width:100%;
+    margin:-4px 0 16px;
+    background:var(--card);
+    color:var(--text);
+    border:2px solid var(--ink);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:16px;
+}
+
+.lolBtns {
+    display:flex;
+    gap:10px;
+}
+
+.lolBtn {
+    flex:1;
+    padding:13px;
+    font-size:15px;
+    font-weight:700;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    cursor:pointer;
+    color:#fff;
+    background:#2b86ff;
+    box-shadow:3px 3px 0 #a855f7;
+}
+
+.lolBtn.ghost {
+    background:var(--card);
+    color:var(--text);
+    box-shadow:none;
+}
+
+.lolBtn:active {
+    transform:translate(3px,3px);
+    box-shadow:none;
+}
+
+.lolToast {
+    position:fixed;
+    z-index:9100;
+    left:50%;
+    top:max(14px,env(safe-area-inset-top));
+    transform:translateX(-50%);
+    width:min(92vw,400px);
+    padding:12px 16px;
+    background:var(--card);
+    color:var(--text);
+    border:2px solid var(--ink);
+    border-radius:14px;
+    box-shadow:5px 5px 0 #2b86ff;
+    font-size:14px;
+    font-weight:600;
+    animation:lolDrop .4s cubic-bezier(.34,1.5,.5,1);
+    cursor:pointer;
+}
+
+.lolToast.k-err {box-shadow:5px 5px 0 #ef4444;}
+.lolToast.k-ok {box-shadow:5px 5px 0 #22c55e;}
+.lolToast.k-warn {box-shadow:5px 5px 0 #fbbf24;}
+
+.lolToast.out {
+    opacity:0;
+    transform:translate(-50%,-20px);
+    transition:.25s;
+}
+
+@keyframes lolUp {
+    from {transform:translateY(60px);opacity:0;}
+}
+
+@keyframes lolFade {
+    from {opacity:0;}
+}
+
+@keyframes lolDrop {
+    from {transform:translate(-50%,-60px);opacity:0;}
+}
+
+/* ===== SCROLLABLE INTERFACE ===== */
+
+html,body {
+    height:auto !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch;
+}
+
+body {
+    display:block !important;
+    min-height:100dvh;
+    overscroll-behavior-y:auto;
+}
+
+#app.container {
+    height:auto !important;
+    min-height:100dvh;
+    overflow:visible !important;
+    display:flex !important;
+    flex-direction:column !important;
+}
+
+#authSection,
+#profileSection {
+    flex-shrink:0;
+    overflow:visible;
+}
+
+#loginForm,
+#regForm {
+    min-height:max-content;
+    overflow:visible;
+}
+
+.field,
+.avatarPick {
+    flex-shrink:0;
+}
+
+input,
+button {
+    scroll-margin-top:24px;
+    scroll-margin-bottom:24px;
+}
+
+.field input {
+    scroll-margin-top:30px;
+}
+
+#regAvatarFile {
+    max-width:100%;
+    min-width:0;
+}
+
+.footer {
+    flex-shrink:0;
+}
+
+@media(max-height:700px) {
+    .brand {
+        padding-top:max(20px,env(safe-area-inset-top));
+    }
+
+    .brand img {
+        margin-bottom:10px;
+    }
+
+    .brand h1 {
+        font-size:38px;
+    }
+
+    #authSection {
+        padding-top:16px;
+    }
+}
+
+@media(max-width:360px) {
+    .brand h1 {
+        font-size:38px;
+    }
+
+    #authSection {
+        padding-left:14px;
+        padding-right:14px;
+    }
+
+    #profileSection {
+        padding-left:14px;
+        padding-right:14px;
+    }
+
+    .profile-section {
+        gap:10px;
+        padding:12px;
+    }
+
+    .profile-section .avatar-big {
+        width:68px;
+        height:68px;
+    }
+
+    .profile-section .greeting {
+        font-size:16px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation:none !important;
+        transition:none !important;
+    }
+}
+</style>
 </head>
+
 <body>
 
 <div class="container" id="app">
-    
+
     <!-- BRAND -->
+
     <div class="brand">
         <img src="https://iili.io/BWM0dg4.md.png" alt="LOL Messenger">
         <h1>LOL Auth</h1>
         <div class="sub">Быстрый вход в аккаунт</div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- AUTH SECTION                                                  -->
-    <!-- ============================================================ -->
+    <!-- AUTH SECTION -->
+
     <div id="authSection">
-        
-        <!-- TABBAR -->
+
         <div class="auth-tabbar" id="authTabbar">
             <div class="auth-pill" id="authPill"></div>
             <button class="auth-tab active" data-auth-i="0">Вход</button>
             <button class="auth-tab" data-auth-i="1">Регистрация</button>
         </div>
 
-        <!-- MESSAGE -->
         <div class="err" id="authMsg"></div>
 
-        <!-- LOGIN FORM -->
+        <!-- LOGIN -->
+
         <div id="loginForm">
+
             <div class="field">
                 <label>Логин</label>
-                <input id="loginLogin" placeholder="например: l0l_user" autocomplete="username">
+                <input id="loginLogin"
+                    placeholder="например: l0l_user"
+                    autocomplete="username">
             </div>
+
             <div class="field">
                 <label>Пароль</label>
-                <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+                <input id="loginPass"
+                    type="password"
+                    placeholder="••••••••"
+                    autocomplete="current-password">
             </div>
+
             <button class="btn" id="authBtn">Войти</button>
-            <div style="font-size:12px; color:rgba(234,241,255,.4); margin-top:10px; text-align:center; font-weight:500;">* Вход по логину/паролю</div>
+
+            <div style="font-size:12px;color:var(--muted2);margin-top:10px;text-align:center;">
+                * Вход по логину/паролю
+            </div>
         </div>
 
-        <!-- REGISTER FORM -->
+        <!-- REGISTER -->
+
         <div id="regForm" class="hidden">
+
             <div class="avatarPick">
                 <img id="regAvatarPreview" class="avatar med" alt="">
-                <div style="flex:1">
-                    <div class="hint" style="font-weight:1100; margin-bottom:6px;">Аватар</div>
-                    <input id="regAvatarFile" type="file" accept="image/*" class="file-input">
+
+                <div style="flex:1;min-width:0;">
+                    <div class="hint" style="margin-bottom:6px;">Аватар</div>
+                    <input id="regAvatarFile"
+                        type="file"
+                        accept="image/*"
+                        class="file-input">
                 </div>
             </div>
+
             <div class="field">
                 <label>Логин</label>
-                <input id="regLogin" placeholder="придумайте логин" autocomplete="username">
+                <input id="regLogin"
+                    placeholder="придумайте логин"
+                    autocomplete="username">
             </div>
+
             <div class="field">
                 <label>Пароль</label>
-                <input id="regPass" type="password" placeholder="••••••••" autocomplete="new-password">
+                <input id="regPass"
+                    type="password"
+                    placeholder="••••••••"
+                    autocomplete="new-password">
             </div>
+
             <div class="field">
                 <label>Никнейм</label>
-                <input id="regNick" placeholder="как вас будут видеть" autocomplete="nickname">
+                <input id="regNick"
+                    placeholder="как вас будут видеть"
+                    autocomplete="nickname">
             </div>
+
             <div class="field">
                 <label>Номер телефона</label>
-                <input id="regPhone" placeholder="+7 900 000-00-00" inputmode="tel" autocomplete="tel">
+                <input id="regPhone"
+                    placeholder="+7 900 000-00-00"
+                    inputmode="tel"
+                    autocomplete="tel">
             </div>
+
             <button class="btn" id="regBtn">Создать аккаунт</button>
         </div>
+
     </div>
 
-    <!-- ============================================================ -->
-    <!-- PROFILE SECTION                                               -->
-    <!-- ============================================================ -->
+    <!-- PROFILE -->
+
     <div id="profileSection" class="hidden">
+
         <div class="profile-section">
+
             <img id="userAvatar" class="avatar-big" src="" alt="avatar">
-            <div class="greeting">Привет, <span id="userNick">...</span>!</div>
-            <div class="sub-text">
-                <span class="status-dot online" id="statusDot"></span>
-                <span id="userStatus">онлайн</span>
+
+            <div style="min-width:0;">
+                <div class="greeting">
+                    Привет, <span id="userNick">...</span>!
+                </div>
+
+                <div class="sub-text">
+                    <span class="status-dot online" id="statusDot"></span>
+                    <span id="userStatus">онлайн</span>
+                </div>
             </div>
+
         </div>
 
         <div class="code-section">
+
             <div class="label">🔑 Код для быстрого входа</div>
+
             <div class="code-box" id="authCode">------</div>
-            <div class="timer">⏳ Обновляется через <span id="timerCount">15</span> сек</div>
-            <button class="btn-copy" id="copyBtn">📋 Копировать код</button>
+
+            <div class="timer">
+                ⏳ Обновляется через <span id="timerCount">15</span> сек
+            </div>
+
+            <button class="btn-copy" id="copyBtn">
+                📋 Копировать код
+            </button>
+
         </div>
 
-        <button class="btn btn-logout" id="logoutBtn">🚪 Выйти</button>
+        <button class="btn btn-logout" id="logoutBtn">
+            🚪 Выйти
+        </button>
+
     </div>
 
-    <div class="footer">LOL Messenger • Быстрый вход v1.0</div>
+    <div class="footer">
+        LOL Messenger • Быстрый вход v1.0
+    </div>
+
 </div>
+
+<!-- FIREBASE -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
 
-<script>
-    // ========================================================================
-    // FIREBASE CONFIG
-    // ========================================================================
-    const firebaseConfig = {
-        apiKey: "AIzaSyCl9xOzUawqggpwyZQupGYm67RiWT42b7A",
-        authDomain: "lol-messenger-76286.firebaseapp.com",
-        projectId: "lol-messenger-76286",
-        storageBucket: "lol-messenger-76286.firebasestorage.app",
-        messagingSenderId: "573143866457",
-        appId: "1:573143866457:web:fb7ed67ea66848e6da2548"
+<!-- CUSTOM DIALOGS -->
+
+<script id="lol-dialogs">
+(function(){
+
+    var root;
+    var queue = Promise.resolve();
+
+    function host(){
+        if(!root){
+            root = document.createElement('div');
+            root.id = 'lolDlgRoot';
+            document.body.appendChild(root);
+        }
+        return root;
+    }
+
+    function kind(m){
+        m = String(m);
+
+        if(/^(❌|⛔)|ошибк|не удалось|нельзя|не могу|не хватает|только/i.test(m))
+            return 'err';
+
+        if(/^(✅|🎉|✔|🎁|💰)/.test(m))
+            return 'ok';
+
+        if(/⚠|внимани|навсегда|удалить|удалят/i.test(m))
+            return 'warn';
+
+        return 'info';
+    }
+
+    var TITLES = {
+        err:'Не получилось',
+        ok:'Готово',
+        warn:'Подтвердите',
+        info:'Сообщение'
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-
-    // ========================================================================
-    // HELPERS
-    // ========================================================================
-    const $ = (id) => document.getElementById(id);
-    const now = () => Date.now();
-
-    function randId(prefix = "u") {
-        return prefix + "_" + Math.random().toString(36).slice(2) + "_" + Math.random().toString(36).slice(2);
+    function el(t,c,x){
+        var e = document.createElement(t);
+        if(c) e.className = c;
+        if(x != null) e.textContent = x;
+        return e;
     }
 
-    async function sha256Hex(text) {
-        const enc = new TextEncoder();
-        const data = enc.encode(text);
-        const hash = await crypto.subtle.digest("SHA-256", data);
-        const bytes = Array.from(new Uint8Array(hash));
-        return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
+    function toast(m){
+        var h = host();
+        var t = el('div','lolToast k-'+kind(m),String(m));
+
+        h.appendChild(t);
+
+        var done = function(){
+            t.classList.add('out');
+            setTimeout(function(){t.remove();},260);
+        };
+
+        t.addEventListener('click',done);
+        setTimeout(done,3800);
     }
 
-    async function uploadAvatar(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = (e) => resolve(e.target.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
+    function sheet(o){
+        return new Promise(function(res){
+
+            queue = queue.then(function(){
+
+                return new Promise(function(next){
+
+                    var k = o.type || kind(o.text);
+                    var ov = el('div','lolOv');
+                    var box = el('div','lolBox k-'+k);
+
+                    box.append(
+                        el('div','lolTag',o.title || TITLES[k]),
+                        el('div','lolText',String(o.text))
+                    );
+
+                    var inp = null;
+
+                    if(o.input){
+                        inp = el('input','lolInput');
+                        inp.value = o.def || '';
+                        inp.placeholder = o.placeholder || '';
+                        box.appendChild(inp);
+                    }
+
+                    var row = el('div','lolBtns');
+
+                    var fin = function(v){
+                        ov.classList.add('out');
+
+                        setTimeout(function(){
+                            ov.remove();
+                        },200);
+
+                        res(v);
+                        next();
+                    };
+
+                    if(o.cancel !== false && (o.confirm || o.input)){
+                        var c = el('button','lolBtn ghost',o.cancel || 'Отмена');
+
+                        c.onclick = function(){
+                            fin(o.input ? null : false);
+                        };
+
+                        row.appendChild(c);
+                    }
+
+                    var ok = el(
+                        'button',
+                        'lolBtn main',
+                        o.ok || ((o.confirm || o.input) ? 'Да' : 'Понятно')
+                    );
+
+                    ok.onclick = function(){
+                        fin(o.input ? inp.value : true);
+                    };
+
+                    row.appendChild(ok);
+                    box.appendChild(row);
+                    ov.appendChild(box);
+                    host().appendChild(ov);
+
+                    if(inp){
+                        inp.focus();
+
+                        inp.addEventListener('keydown',function(e){
+                            if(e.key === 'Enter') ok.click();
+                        });
+                    } else {
+                        ok.focus();
+                    }
+
+                    ov.addEventListener('click',function(e){
+                        if(e.target === ov){
+                            fin(o.input ? null : (o.confirm ? false : true));
+                        }
+                    });
+
+                });
+            });
         });
     }
 
-    const defaultAvatar = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="256" height="256" rx="80" fill="url(#g)"/><circle cx="128" cy="104" r="44" fill="rgba(255,255,255,.85)"/><path d="M48 218c18-44 54-66 80-66s62 22 80 66" fill="rgba(255,255,255,.78)"/></svg>`);
+    window.alert = function(m){
+        m = String(m == null ? '' : m);
 
-    function showMsg(text, isError = true) {
-        const el = $("authMsg");
-        el.textContent = text;
-        el.className = "err show";
-        if (!isError) {
-            el.classList.add("success");
-        } else {
-            el.classList.remove("success");
-        }
-        setTimeout(() => {
-            el.className = "err";
-        }, 4000);
+        if(m.length <= 110 && m.indexOf('\n') < 0)
+            toast(m);
+        else
+            sheet({text:m});
+    };
+
+    window.lolConfirm = function(m){
+        return sheet({
+            text:m,
+            confirm:true,
+            ok:'Да, продолжить'
+        });
+    };
+
+    window.lolPrompt = function(m,d){
+        return sheet({
+            text:m,
+            input:true,
+            def:d,
+            title:'Введите значение',
+            ok:'Сохранить'
+        });
+    };
+
+})();
+</script>
+
+<!-- AUTH LOGIC -->
+
+<script>
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCl9xOzUawqggpwyZQupGYm67RiWT42b7A",
+    authDomain: "lol-messenger-76286.firebaseapp.com",
+    projectId: "lol-messenger-76286",
+    storageBucket: "lol-messenger-76286.firebasestorage.app",
+    messagingSenderId: "573143866457",
+    appId: "1:573143866457:web:fb7ed67ea66848e6da2548"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+
+const $ = id => document.getElementById(id);
+const now = () => Date.now();
+
+function randId(prefix = "u"){
+    return prefix + "_" +
+        Math.random().toString(36).slice(2) + "_" +
+        Math.random().toString(36).slice(2);
+}
+
+async function sha256Hex(text){
+
+    const enc = new TextEncoder();
+    const data = enc.encode(text);
+
+    const hash = await crypto.subtle.digest("SHA-256",data);
+
+    const bytes = Array.from(new Uint8Array(hash));
+
+    return bytes.map(b =>
+        b.toString(16).padStart(2,"0")
+    ).join("");
+}
+
+const defaultAvatar =
+"data:image/svg+xml;base64," +
+btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#60a5fa"/>
+<stop offset="1" stop-color="#a78bfa"/>
+</linearGradient>
+</defs>
+<rect width="256" height="256" rx="80" fill="url(#g)"/>
+<circle cx="128" cy="104" r="44" fill="rgba(255,255,255,.85)"/>
+<path d="M48 218c18-44 54-66 80-66s62 22 80 66"
+fill="rgba(255,255,255,.78)"/>
+</svg>`);
+
+function showMsg(text,isError = true){
+
+    const el = $("authMsg");
+
+    el.textContent = text;
+    el.className = "err show";
+
+    if(!isError){
+        el.classList.add("success");
+    } else {
+        el.classList.remove("success");
     }
 
-    function clearMsg() {
-        $("authMsg").className = "err";
-    }
+    setTimeout(()=>{
+        el.className = "err";
+    },4000);
+}
 
-    // ========================================================================
-    // AUTH UI
-    // ========================================================================
-    const authBar = document.getElementById('authTabbar');
-    const authPill = document.getElementById('authPill');
-    const authTabs = [...authBar.querySelectorAll('.auth-tab')];
-    let authHolding = false;
-    let authMode = "login";
+function clearMsg(){
+    $("authMsg").className = "err";
+}
 
-    function waterOnAuth() { authBar.classList.add('is-water'); }
-    function waterOffAuth() { authBar.classList.remove('is-water'); }
+/* AUTH TABBAR */
 
-    function setActiveAuth(i) {
-        authTabs.forEach(t => t.classList.remove('active'));
-        authTabs[i].classList.add('active');
-        authMode = i === 0 ? "login" : "reg";
-        $("loginForm").classList.toggle("hidden", i === 1);
-        $("regForm").classList.toggle("hidden", i === 0);
-        clearMsg();
-    }
+const authBar = $("authTabbar");
+const authPill = $("authPill");
+const authTabs = [...authBar.querySelectorAll(".auth-tab")];
 
-    function indexFromXAuth(x) {
-        const r = authBar.getBoundingClientRect();
-        const rel = Math.min(Math.max(x - r.left, 0), r.width);
-        return rel < r.width / 2 ? 0 : 1;
-    }
+let authHolding = false;
+let authMode = "login";
 
-    function moveAuth(i) {
-        const br = authBar.getBoundingClientRect();
-        const tr = authTabs[i].getBoundingClientRect();
-        authPill.style.setProperty('--x', (tr.left - br.left - 6) + 'px');
-    }
+function waterOnAuth(){
+    authBar.classList.add("is-water");
+}
 
-    authBar.addEventListener('pointerdown', e => {
-        authHolding = true;
-        waterOnAuth();
-        moveAuth(indexFromXAuth(e.clientX));
-    });
-    authBar.addEventListener('pointermove', e => {
-        if (!authHolding) return;
-        moveAuth(indexFromXAuth(e.clientX));
-    });
-    authBar.addEventListener('pointerup', e => {
-        if (!authHolding) return;
-        authHolding = false;
-        const i = indexFromXAuth(e.clientX);
+function waterOffAuth(){
+    authBar.classList.remove("is-water");
+}
+
+function setActiveAuth(i){
+
+    authTabs.forEach(t=>t.classList.remove("active"));
+
+    authTabs[i].classList.add("active");
+
+    authMode = i === 0 ? "login" : "reg";
+
+    $("loginForm").classList.toggle("hidden",i === 1);
+    $("regForm").classList.toggle("hidden",i === 0);
+
+    clearMsg();
+}
+
+function indexFromXAuth(x){
+
+    const r = authBar.getBoundingClientRect();
+
+    const rel = Math.min(
+        Math.max(x-r.left,0),
+        r.width
+    );
+
+    return rel < r.width/2 ? 0 : 1;
+}
+
+function moveAuth(i){
+
+    const br = authBar.getBoundingClientRect();
+    const tr = authTabs[i].getBoundingClientRect();
+
+    authPill.style.setProperty(
+        "--x",
+        (tr.left-br.left-6)+"px"
+    );
+}
+
+authBar.addEventListener("pointerdown",e=>{
+
+    authHolding = true;
+
+    waterOnAuth();
+
+    moveAuth(indexFromXAuth(e.clientX));
+
+});
+
+authBar.addEventListener("pointermove",e=>{
+
+    if(!authHolding) return;
+
+    moveAuth(indexFromXAuth(e.clientX));
+
+});
+
+authBar.addEventListener("pointerup",e=>{
+
+    if(!authHolding) return;
+
+    authHolding = false;
+
+    const i = indexFromXAuth(e.clientX);
+
+    setActiveAuth(i);
+    moveAuth(i);
+
+    waterOffAuth();
+
+});
+
+authBar.addEventListener("pointercancel",()=>{
+    authHolding = false;
+    waterOffAuth();
+    moveAuth(authMode === "login" ? 0 : 1);
+});
+
+authTabs.forEach((t,i)=>{
+
+    t.addEventListener("click",()=>{
+
         setActiveAuth(i);
         moveAuth(i);
-        waterOffAuth();
-    });
-    authTabs.forEach((t, i) => {
-        t.addEventListener('click', () => {
-            setActiveAuth(i);
-            moveAuth(i);
-        });
-    });
-    moveAuth(0);
 
-    // Avatar preview
-    $("regAvatarPreview").src = defaultAvatar;
-    $("regAvatarFile").addEventListener("change", (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = (ev) => {
-            $("regAvatarPreview").src = ev.target.result;
-        };
-        r.readAsDataURL(f);
     });
 
-    // ========================================================================
-    // AUTH FUNCTIONS (переименованы чтобы избежать конфликта)
-    // ========================================================================
-    let session = null;
-    let me = null;
-    let codeInterval = null;
-    let timerInterval = null;
-    let timerCount = 15;
-    let currentCode = "";
+});
 
-    async function findUserByLogin(login) {
-        const snap = await db.collection("users").where("login", "==", login).limit(1).get();
-        if (snap.empty) return null;
-        const d = snap.docs[0];
-        return { uid: d.id, data: d.data() };
+moveAuth(0);
+
+/* AVATAR */
+
+$("regAvatarPreview").src = defaultAvatar;
+
+$("regAvatarFile").addEventListener("change",e=>{
+
+    const f = e.target.files && e.target.files[0];
+
+    if(!f) return;
+
+    if(!f.type.startsWith("image/")){
+        showMsg("Выберите изображение.");
+        return;
     }
 
-    async function loadUser(uid) {
-        const snap = await db.collection("users").doc(uid).get();
-        if (!snap.exists) throw new Error("Аккаунт не найден.");
-        return { uid: snap.id, ...snap.data() };
+    if(f.size > 2 * 1024 * 1024){
+        showMsg("Размер аватара не должен превышать 2 МБ.");
+        e.target.value = "";
+        return;
     }
 
-    async function generateAuthCode() {
-        if (!me) return;
-        const code = Math.random().toString(36).slice(2, 10).toUpperCase();
-        currentCode = code;
-        const expiresAt = now() + 15 * 1000;
-        await db.collection("auth_codes").doc(me.uid).set({
-            code: code,
-            expiresAt: expiresAt,
-            userId: me.uid,
-            nick: me.nick,
-            createdAt: now()
-        }, { merge: true });
-        $("authCode").textContent = code;
-        timerCount = 15;
-        return code;
+    const r = new FileReader();
+
+    r.onload = ev=>{
+        $("regAvatarPreview").src = ev.target.result;
+    };
+
+    r.readAsDataURL(f);
+
+});
+
+/* SESSION */
+
+let session = null;
+let me = null;
+
+let codeInterval = null;
+let timerInterval = null;
+
+let timerCount = 15;
+let currentCode = "";
+
+/* DATABASE */
+
+async function findUserByLogin(login){
+
+    const snap = await db.collection("users")
+        .where("login","==",login)
+        .limit(1)
+        .get();
+
+    if(snap.empty) return null;
+
+    const d = snap.docs[0];
+
+    return {
+        uid:d.id,
+        data:d.data()
+    };
+}
+
+async function loadUser(uid){
+
+    const snap = await db.collection("users").doc(uid).get();
+
+    if(!snap.exists){
+        throw new Error("Аккаунт не найден.");
     }
 
-    // ========================================================================
-    // LOGIN - переименована в doLogin
-    // ========================================================================
-    async function doLogin(login, pass) {
-        const found = await findUserByLogin(login);
-        if (!found) throw new Error("Аккаунт не найден.");
-        const { uid, data } = found;
-        const calc = await sha256Hex(`${login}:${pass}:${data.salt}`);
-        if (calc !== data.passwordHash) throw new Error("Неверный пароль.");
-        session = { uid, login };
-        me = await loadUser(uid);
-        await db.collection("users").doc(uid).update({
-            online: true,
-            lastSeen: now()
-        });
-        showProfile();
-        return me;
+    return {
+        uid:snap.id,
+        ...snap.data()
+    };
+}
+
+/* AUTH CODE */
+
+async function generateAuthCode(){
+
+    if(!me) return;
+
+    const code = Math.random()
+        .toString(36)
+        .slice(2,10)
+        .toUpperCase();
+
+    currentCode = code;
+
+    const expiresAt = now() + 15 * 1000;
+
+    await db.collection("auth_codes").doc(me.uid).set({
+
+        code:code,
+        expiresAt:expiresAt,
+        userId:me.uid,
+        nick:me.nick,
+        createdAt:now()
+
+    },{merge:true});
+
+    $("authCode").textContent = code;
+
+    timerCount = 15;
+
+    $("timerCount").textContent = timerCount;
+
+    return code;
+}
+
+/* LOGIN */
+
+async function doLogin(login,pass){
+
+    const found = await findUserByLogin(login);
+
+    if(!found){
+        throw new Error("Аккаунт не найден.");
     }
 
-    // ========================================================================
-    // REGISTER - переименована в doRegister
-    // ========================================================================
-    async function doRegister(login, pass, nick, phone, avatar) {
-        const exists = await findUserByLogin(login);
-        if (exists) throw new Error("Такой логин уже занят.");
-        const uid = randId("u");
-        const salt = randId("s");
-        const passwordHash = await sha256Hex(`${login}:${pass}:${salt}`);
-        
-        const userData = {
-            login,
-            salt,
-            passwordHash,
-            nick,
-            phone: phone || "",
-            avatar: avatar || defaultAvatar,
-            online: true,
-            lastSeen: now(),
-            typingTo: "",
-            typingAt: 0,
-            role: "user",
-            star: false,
-            customItems: [],
-            balance: 100,
-            mutedUntil: 0,
-            mutedBy: null,
-            selectedStatus: "",
-            agreedToAutoDelete: false
-        };
-        
-        await db.collection("users").doc(uid).set(userData);
-        session = { uid, login };
-        me = await loadUser(uid);
-        showProfile();
-        return me;
+    const {uid,data} = found;
+
+    const calc = await sha256Hex(
+        `${login}:${pass}:${data.salt}`
+    );
+
+    if(calc !== data.passwordHash){
+        throw new Error("Неверный пароль.");
     }
 
-    // ========================================================================
-    // PROFILE UI
-    // ========================================================================
-    function showProfile() {
-        $("authSection").classList.add("hidden");
-        $("profileSection").classList.remove("hidden");
-        $("userNick").textContent = me.nick || "Кто-то";
-        $("userAvatar").src = me.avatar || defaultAvatar;
-        updateStatus(true);
-        generateAuthCode();
-        startCodeTimer();
-        localStorage.setItem("lol_auth_session", JSON.stringify({ 
-            uid: session.uid, 
-            login: session.login 
-        }));
+    session = {uid,login};
+
+    me = await loadUser(uid);
+
+    await db.collection("users").doc(uid).update({
+
+        online:true,
+        lastSeen:now()
+
+    });
+
+    showProfile();
+
+    return me;
+}
+
+/* REGISTER */
+
+async function doRegister(login,pass,nick,phone,avatar){
+
+    const exists = await findUserByLogin(login);
+
+    if(exists){
+        throw new Error("Такой логин уже занят.");
     }
 
-    function updateStatus(online) {
-        const dot = $("statusDot");
-        const text = $("userStatus");
-        if (online) {
-            dot.className = "status-dot online";
-            text.textContent = "онлайн";
-        } else {
-            dot.className = "status-dot offline";
-            text.textContent = "оффлайн";
+    const uid = randId("u");
+    const salt = randId("s");
+
+    const passwordHash = await sha256Hex(
+        `${login}:${pass}:${salt}`
+    );
+
+    const userData = {
+
+        login,
+        salt,
+        passwordHash,
+
+        nick,
+        phone:phone || "",
+
+        avatar:avatar || defaultAvatar,
+
+        online:true,
+        lastSeen:now(),
+
+        typingTo:"",
+        typingAt:0,
+
+        role:"user",
+        star:false,
+
+        customItems:[],
+        balance:100,
+
+        mutedUntil:0,
+        mutedBy:null,
+
+        selectedStatus:"",
+        agreedToAutoDelete:false
+
+    };
+
+    await db.collection("users").doc(uid).set(userData);
+
+    session = {uid,login};
+
+    me = await loadUser(uid);
+
+    showProfile();
+
+    return me;
+}
+
+/* PROFILE */
+
+function showProfile(){
+
+    $("authSection").classList.add("hidden");
+    $("profileSection").classList.remove("hidden");
+
+    $("userNick").textContent = me.nick || "Кто-то";
+    $("userAvatar").src = me.avatar || defaultAvatar;
+
+    updateStatus(true);
+
+    generateAuthCode().catch(e=>{
+        console.error("Auth code error:",e);
+        showMsg("Не удалось создать код авторизации.");
+    });
+
+    startCodeTimer();
+
+    localStorage.setItem(
+        "lol_auth_session",
+        JSON.stringify({
+            uid:session.uid,
+            login:session.login
+        })
+    );
+
+    window.scrollTo({top:0,behavior:"instant"});
+}
+
+function updateStatus(online){
+
+    const dot = $("statusDot");
+    const text = $("userStatus");
+
+    if(online){
+
+        dot.className = "status-dot online";
+        text.textContent = "онлайн";
+
+    } else {
+
+        dot.className = "status-dot offline";
+        text.textContent = "оффлайн";
+
+    }
+}
+
+/* CODE TIMER */
+
+function startCodeTimer(){
+
+    if(codeInterval) clearInterval(codeInterval);
+    if(timerInterval) clearInterval(timerInterval);
+
+    timerCount = 15;
+
+    $("timerCount").textContent = timerCount;
+
+    codeInterval = setInterval(async()=>{
+
+        try {
+            await generateAuthCode();
+        } catch(e) {
+            console.error("Code refresh error:",e);
         }
-    }
 
-    function startCodeTimer() {
-        if (codeInterval) clearInterval(codeInterval);
-        if (timerInterval) clearInterval(timerInterval);
-        timerCount = 15;
+    },15000);
+
+    timerInterval = setInterval(()=>{
+
+        timerCount--;
+
         $("timerCount").textContent = timerCount;
 
-        codeInterval = setInterval(async () => {
-            await generateAuthCode();
-        }, 15000);
+        if(timerCount <= 0){
+            timerCount = 15;
+        }
 
-        timerInterval = setInterval(() => {
-            timerCount--;
-            $("timerCount").textContent = timerCount;
-            if (timerCount <= 0) {
-                timerCount = 15;
-            }
-        }, 1000);
+    },1000);
+}
+
+/* LOGIN BUTTON */
+
+$("authBtn").addEventListener("click",async()=>{
+
+    const login = $("loginLogin").value.trim();
+    const pass = $("loginPass").value;
+
+    if(!login || !pass){
+        showMsg("Заполните логин и пароль.");
+        return;
     }
 
-    // ========================================================================
-    // EVENT LISTENERS
-    // ========================================================================
+    try {
 
-    // LOGIN BUTTON
-    $("authBtn").addEventListener("click", async () => {
-        const login = $("loginLogin").value.trim();
-        const pass = $("loginPass").value;
-        if (!login || !pass) {
-            showMsg("Заполните логин и пароль.");
-            return;
-        }
-        try {
-            $("authBtn").disabled = true;
-            $("authBtn").innerHTML = '<span class="spinner"></span> Вход...';
-            await doLogin(login, pass);
-            showMsg("✅ Вход выполнен!", false);
-        } catch (e) {
-            showMsg(e.message);
-        } finally {
-            $("authBtn").disabled = false;
-            $("authBtn").textContent = "Войти";
-        }
-    });
+        $("authBtn").disabled = true;
+        $("authBtn").innerHTML =
+            '<span class="spinner"></span> Вход...';
 
-    // REGISTER BUTTON
-    $("regBtn").addEventListener("click", async () => {
-        const login = $("regLogin").value.trim();
-        const pass = $("regPass").value;
-        const nick = $("regNick").value.trim();
-        const phone = $("regPhone").value.trim();
-        const avatar = $("regAvatarPreview").src || defaultAvatar;
+        await doLogin(login,pass);
 
-        if (!login || !pass || !nick) {
-            showMsg("Заполните логин, пароль и никнейм.");
-            return;
-        }
-        if (login.length < 3) {
-            showMsg("Логин должен быть минимум 3 символа.");
-            return;
-        }
-        if (pass.length < 6) {
-            showMsg("Пароль должен быть минимум 6 символов.");
-            return;
-        }
-        try {
-            $("regBtn").disabled = true;
-            $("regBtn").innerHTML = '<span class="spinner"></span> Создание...';
-            await doRegister(login, pass, nick, phone, avatar);
-            showMsg("✅ Аккаунт создан! Вход выполнен.", false);
-        } catch (e) {
-            showMsg(e.message);
-        } finally {
-            $("regBtn").disabled = false;
-            $("regBtn").textContent = "Создать аккаунт";
-        }
-    });
+        showMsg("✅ Вход выполнен!",false);
 
-    // LOGOUT
-    $("logoutBtn").addEventListener("click", () => {
-        if (confirm("Выйти из аккаунта?")) {
-            if (codeInterval) clearInterval(codeInterval);
-            if (timerInterval) clearInterval(timerInterval);
-            if (me) {
-                db.collection("users").doc(me.uid).update({
-                    online: false,
-                    lastSeen: now()
-                }).catch(() => {});
-            }
-            session = null;
-            me = null;
-            localStorage.removeItem("lol_auth_session");
-            $("profileSection").classList.add("hidden");
-            $("authSection").classList.remove("hidden");
-            $("loginLogin").value = "";
-            $("loginPass").value = "";
-            $("regLogin").value = "";
-            $("regPass").value = "";
-            $("regNick").value = "";
-            $("regPhone").value = "";
-            $("regAvatarPreview").src = defaultAvatar;
-            showMsg("👋 Вы вышли", false);
-        }
-    });
+    } catch(e){
 
-    // COPY CODE
-    $("copyBtn").addEventListener("click", async () => {
-        const code = $("authCode").textContent;
-        if (code && code !== "------") {
-            try {
-                await navigator.clipboard.writeText(code);
-                const orig = $("copyBtn").textContent;
-                $("copyBtn").textContent = "✅ Скопировано!";
-                setTimeout(() => {
-                    $("copyBtn").textContent = orig;
-                }, 2000);
-            } catch (e) {
-                const range = document.createRange();
-                range.selectNode($("authCode"));
-                window.getSelection().removeAllRanges();
-                window.getSelection().addRange(range);
-                showMsg("📋 Код выделен, скопируйте вручную", false);
-            }
-        } else {
-            showMsg("⏳ Код ещё не сгенерирован");
-        }
-    });
+        showMsg(e.message);
 
-    // Enter key support
-    $("loginPass").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") $("authBtn").click();
-    });
-    $("regPass").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") $("regBtn").click();
-    });
+    } finally {
 
-    // ========================================================================
-    // CHECK SESSION
-    // ========================================================================
-    async function checkSession() {
-        try {
-            const saved = localStorage.getItem("lol_auth_session");
-            if (saved) {
-                const data = JSON.parse(saved);
-                if (data.uid && data.login) {
-                    const user = await loadUser(data.uid);
-                    if (user) {
-                        session = { uid: data.uid, login: data.login };
-                        me = user;
-                        await db.collection("users").doc(data.uid).update({
-                            online: true,
-                            lastSeen: now()
-                        }).catch(() => {});
-                        showProfile();
-                        return true;
-                    }
+        $("authBtn").disabled = false;
+        $("authBtn").textContent = "Войти";
+
+    }
+
+});
+
+/* REGISTER BUTTON */
+
+$("regBtn").addEventListener("click",async()=>{
+
+    const login = $("regLogin").value.trim();
+    const pass = $("regPass").value;
+    const nick = $("regNick").value.trim();
+    const phone = $("regPhone").value.trim();
+
+    const avatar = $("regAvatarPreview").src || defaultAvatar;
+
+    if(!login || !pass || !nick){
+        showMsg("Заполните логин, пароль и никнейм.");
+        return;
+    }
+
+    if(login.length < 3){
+        showMsg("Логин должен быть минимум 3 символа.");
+        return;
+    }
+
+    if(pass.length < 6){
+        showMsg("Пароль должен быть минимум 6 символов.");
+        return;
+    }
+
+    try {
+
+        $("regBtn").disabled = true;
+
+        $("regBtn").innerHTML =
+            '<span class="spinner"></span> Создание...';
+
+        await doRegister(login,pass,nick,phone,avatar);
+
+        showMsg("✅ Аккаунт создан! Вход выполнен.",false);
+
+    } catch(e){
+
+        showMsg(e.message);
+
+    } finally {
+
+        $("regBtn").disabled = false;
+        $("regBtn").textContent = "Создать аккаунт";
+
+    }
+
+});
+
+/* LOGOUT */
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+    if(!await lolConfirm("Выйти из аккаунта?")) return;
+
+    if(codeInterval) clearInterval(codeInterval);
+    if(timerInterval) clearInterval(timerInterval);
+
+    if(me){
+
+        db.collection("users").doc(me.uid).update({
+
+            online:false,
+            lastSeen:now()
+
+        }).catch(()=>{});
+
+    }
+
+    session = null;
+    me = null;
+
+    localStorage.removeItem("lol_auth_session");
+
+    $("profileSection").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
+
+    $("loginLogin").value = "";
+    $("loginPass").value = "";
+
+    $("regLogin").value = "";
+    $("regPass").value = "";
+    $("regNick").value = "";
+    $("regPhone").value = "";
+
+    $("regAvatarPreview").src = defaultAvatar;
+    $("regAvatarFile").value = "";
+
+    setActiveAuth(0);
+    moveAuth(0);
+
+    window.scrollTo({top:0,behavior:"instant"});
+
+    showMsg("👋 Вы вышли",false);
+
+});
+
+/* COPY CODE */
+
+$("copyBtn").addEventListener("click",async()=>{
+
+    const code = $("authCode").textContent;
+
+    if(!code || code === "------"){
+        showMsg("⏳ Код ещё не сгенерирован");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(code);
+
+        const orig = $("copyBtn").textContent;
+
+        $("copyBtn").textContent = "✅ Скопировано!";
+
+        setTimeout(()=>{
+            $("copyBtn").textContent = orig;
+        },2000);
+
+    } catch(e){
+
+        const range = document.createRange();
+
+        range.selectNode($("authCode"));
+
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+
+        showMsg("📋 Код выделен, скопируйте вручную",false);
+
+    }
+
+});
+
+/* ENTER SUPPORT */
+
+$("loginPass").addEventListener("keydown",e=>{
+    if(e.key === "Enter") $("authBtn").click();
+});
+
+$("regPass").addEventListener("keydown",e=>{
+    if(e.key === "Enter") $("regBtn").click();
+});
+
+/* RESTORE SESSION */
+
+async function checkSession(){
+
+    try {
+
+        const saved = localStorage.getItem("lol_auth_session");
+
+        if(saved){
+
+            const data = JSON.parse(saved);
+
+            if(data.uid && data.login){
+
+                const user = await loadUser(data.uid);
+
+                if(user){
+
+                    session = {
+                        uid:data.uid,
+                        login:data.login
+                    };
+
+                    me = user;
+
+                    await db.collection("users")
+                        .doc(data.uid)
+                        .update({
+                            online:true,
+                            lastSeen:now()
+                        })
+                        .catch(()=>{});
+
+                    showProfile();
+
+                    return true;
                 }
             }
-        } catch (e) {
-            console.error("Session check error:", e);
         }
-        return false;
+
+    } catch(e){
+
+        console.error("Session check error:",e);
+
     }
 
-    // ========================================================================
-    // INIT
-    // ========================================================================
-    (async () => {
+    return false;
+}
+
+/* INIT */
+
+(async()=>{
+
+    try {
+
         const hasSession = await checkSession();
-        if (!hasSession) {
+
+        if(!hasSession){
+
             setActiveAuth(0);
             moveAuth(0);
+
         }
-    })();
+
+    } catch(e){
+
+        console.error("Initialization error:",e);
+
+        showMsg("Не удалось подключиться к аккаунту.");
+
+    }
+
+})();
+
+</script>
+
+<!-- THEME SETTINGS AND CODE BAR -->
+
+<script id="lol-ui">
+(function(){
+
+    var KEY = 'lol_theme_pref';
+
+    var mq = window.matchMedia
+        ? matchMedia('(prefers-color-scheme: light)')
+        : null;
+
+    function get(){
+
+        try {
+            return localStorage.getItem(KEY) || 'dark';
+        } catch(e) {
+            return 'dark';
+        }
+
+    }
+
+    function apply(p){
+
+        var t = p === 'auto'
+            ? (mq && mq.matches ? 'light' : 'dark')
+            : p;
+
+        document.documentElement.setAttribute('data-theme',t);
+
+        var m = document.querySelector('meta[name="theme-color"]');
+
+        if(m){
+
+            m.setAttribute(
+                'content',
+                t === 'light'
+                    ? '#eaf0fb'
+                    : t === 'amoled'
+                        ? '#000000'
+                        : '#070a10'
+            );
+
+        }
+
+        document.querySelectorAll('.theme-opt').forEach(function(b){
+
+            b.setAttribute(
+                'aria-checked',
+                String(b.dataset.themeSet === p)
+            );
+
+        });
+
+    }
+
+    /* THEME SELECTOR */
+
+    var host = document.getElementById('logoutBtn');
+
+    if(host){
+
+        var box = document.createElement('div');
+
+        box.className = 'theme-block';
+
+        box.innerHTML =
+        '<div class="theme-title">Тема оформления</div>' +
+        '<div class="theme-grid" role="radiogroup">' +
+
+        [
+            ['auto','Авто'],
+            ['dark','Ночь'],
+            ['amoled','AMOLED'],
+            ['light','День']
+        ].map(function(o){
+
+            return '<button type="button" class="theme-opt" ' +
+                'role="radio" data-theme-set="' + o[0] + '">' +
+                '<span class="theme-sw sw-' + o[0] + '"></span>' +
+                o[1] +
+                '</button>';
+
+        }).join('') +
+
+        '</div>';
+
+        host.parentNode.insertBefore(box,host);
+
+        box.addEventListener('click',function(e){
+
+            var b = e.target.closest('.theme-opt');
+
+            if(!b) return;
+
+            try {
+                localStorage.setItem(KEY,b.dataset.themeSet);
+            } catch(_) {}
+
+            apply(b.dataset.themeSet);
+
+        });
+
+    }
+
+    if(mq){
+
+        var h = function(){
+
+            if(get() === 'auto'){
+                apply('auto');
+            }
+
+        };
+
+        mq.addEventListener
+            ? mq.addEventListener('change',h)
+            : mq.addListener(h);
+
+    }
+
+    apply(get());
+
+    /* CODE LIFETIME BAR */
+
+    var tc = document.getElementById('timerCount');
+
+    var codeBox = document.querySelector('.code-section .code-box');
+
+    if(tc && codeBox){
+
+        var bar = document.createElement('div');
+
+        bar.id = 'codeBar';
+        bar.innerHTML = '<i></i>';
+
+        codeBox.parentNode.insertBefore(
+            bar,
+            codeBox.nextSibling
+        );
+
+        var max = 15;
+
+        function upd(){
+
+            var n = parseInt(tc.textContent,10);
+
+            if(isNaN(n)) return;
+
+            if(n > max) max = n;
+
+            bar.firstChild.style.width =
+                Math.max(0,Math.min(100,n/max*100)) + '%';
+
+            bar.classList.toggle('low',n <= 5);
+
+        }
+
+        new MutationObserver(upd).observe(tc,{
+            childList:true,
+            characterData:true,
+            subtree:true
+        });
+
+        upd();
+
+    }
+
+})();
 </script>
 
 </body>
